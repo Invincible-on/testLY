@@ -1,255 +1,165 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>自动播放轮播图</title>
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #141414;
-    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  }
 
-  .carousel {
-    position: relative;
-    width: min(880px, 92vw);
-    border-radius: 16px;
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 750 900" width="100%">
 
-  .track { display: flex; will-change: transform; cursor: grab; }
-  .track.dragging { cursor: grabbing; }
+<defs>
+  <clipPath id="sceneClip">
+    <rect width="750" height="900"/>
+  </clipPath>
+  <style>
+    .food {cursor:pointer}
+    .food text {font-family:sans-serif;fill:#68452e}
+    .popupTitle {font-family:serif;font-size:34px;fill:#895c38;font-weight:bold}
+    .popupText {font-family:sans-serif;font-size:18px;fill:#66564b}
+    .closeBtn {cursor:pointer;font-size:36px;fill:#895c38}
+  </style>
+</defs>
 
-  .slide { flex: 0 0 100%; position: relative; }
-  .slide img {
-    display: block;
-    width: 100%;
-    height: min(58vw, 480px);
-    object-fit: cover;
-    pointer-events: none;
-  }
+<g clip-path="url(#sceneClip)">
 
-  .caption {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    padding: 48px 22px 20px;
-    color: #fff;
-    font-size: 16px;
-    line-height: 1.5;
-    background: linear-gradient(to top, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0));
-  }
+<!-- 背景 -->
+<rect width="750" height="900" fill="#f8f1e4"/>
 
-  .arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 44px; height: 44px;
-    display: grid; place-items: center;
-    border: 0; border-radius: 50%;
-    background: rgba(0, 0, 0, .4);
-    color: #fff; font-size: 20px; line-height: 1;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity .25s, background .25s;
-    backdrop-filter: blur(4px);
-  }
-  .carousel:hover .arrow { opacity: 1; }
-  .arrow:hover { background: rgba(0, 0, 0, .7); }
-  .arrow:focus-visible, .dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .prev { left: 14px; }
-  .next { right: 14px; }
+<!-- 固定椅子 -->
+<g stroke="#b8875e" stroke-width="9" fill="#899879">
+  <rect x="470" y="120" width="205" height="245" rx="65"/>
+  <rect x="480" y="540" width="210" height="245" rx="65"/>
+</g>
 
-  .dots {
-    position: absolute;
-    left: 50%; bottom: 14px;
-    transform: translateX(-50%);
-    display: flex; gap: 8px;
-    z-index: 2;
-  }
-  .dot {
-    width: 8px; height: 8px; padding: 0;
-    border: 0; border-radius: 5px;
-    background: rgba(255, 255, 255, .45);
-    cursor: pointer;
-    transition: width .25s, background .25s;
-  }
-  .dot.active { width: 22px; background: #fff; }
+<!-- 固定桌面底层 -->
+<ellipse cx="-55" cy="455" rx="560" ry="525"
+         fill="#b98d65" opacity=".25"/>
 
-  @media (max-width: 600px) {
-    .arrow { display: none; }
-    .caption { font-size: 14px; padding: 36px 16px 16px; }
-  }
-</style>
-</head>
-<body>
+<!-- 桌面及菜品整体旋转 -->
+<g transform="translate(-55 455)">
 
-<div class="carousel" id="carousel">
-  <div class="track" id="track">
-    <div class="slide">
-      <img src="https://picsum.photos/seed/slide1/1200/800" alt="第一张" draggable="false">
-      <div class="caption">清晨的山谷 · 第一张</div>
-    </div>
-    <div class="slide">
-      <img src="https://picsum.photos/seed/slide2/1200/800" alt="第二张" draggable="false">
-      <div class="caption">海边的礁石 · 第二张</div>
-    </div>
-    <div class="slide">
-      <img src="https://picsum.photos/seed/slide3/1200/800" alt="第三张" draggable="false">
-      <div class="caption">城市的夜色 · 第三张</div>
-    </div>
-    <div class="slide">
-      <img src="https://picsum.photos/seed/slide4/1200/800" alt="第四张" draggable="false">
-      <div class="caption">森林里的小路 · 第四张</div>
-    </div>
-    <div class="slide">
-      <img src="https://picsum.photos/seed/slide5/1200/800" alt="第五张" draggable="false">
-      <div class="caption">雪后的屋顶 · 第五张</div>
-    </div>
-  </div>
+  <animateTransform attributeName="transform"
+    type="rotate" from="0" to="360"
+    dur="42s" repeatCount="indefinite"
+    additive="sum"/>
 
-  <button class="arrow prev" id="prev" type="button" aria-label="上一张">‹</button>
-  <button class="arrow next" id="next" type="button" aria-label="下一张">›</button>
-  <div class="dots" id="dots"></div>
-</div>
+  <!-- 桌面 -->
+  <circle cx="0" cy="0" r="555"
+          fill="#e9c49b" stroke="#b98b62" stroke-width="12"/>
+  <circle cx="0" cy="0" r="530"
+          fill="none" stroke="#f8dfbf" stroke-width="5"/>
+  <circle cx="0" cy="0" r="390"
+          fill="none" stroke="#d9ad83" stroke-width="3" opacity=".5"/>
 
-<script>
-(function () {
-  var carousel = document.getElementById('carousel');
-  var track = document.getElementById('track');
-  var dotsWrap = document.getElementById('dots');
-  var AUTOPLAY = 2000;
-  var EASE = 'transform .45s cubic-bezier(.22,.61,.36,1)';
+  <!-- 菜品一：烤鸭 -->
+  <g class="food" transform="translate(230 -240)">
+    <ellipse rx="93" ry="78" fill="#fff8e9" stroke="#a77a52" stroke-width="4"/>
+    <ellipse rx="79" ry="65" fill="#613c2c"/>
+    <path d="M-50 -15 Q-30 -65 0 -35 Q40 -65 55 -5
+             Q45 45 0 43 Q-45 40 -50 -15Z"
+          fill="#a94e29" stroke="#693c25" stroke-width="4"/>
+    <path d="M-32 -20 Q-5 -42 15 -15 M-20 13 Q5 -5 35 15"
+          fill="none" stroke="#e8a15c" stroke-width="8"/>
+    <circle r="93" fill="transparent" stroke="none"
+            pointer-events="all"/>
+    <text x="0" y="115" text-anchor="middle" font-size="19">招牌烤鸭</text>
+    <circle id="hit1" r="93" fill="#fff" fill-opacity=".001"/>
+  </g>
 
-  var originals = Array.prototype.slice.call(track.children);
-  var N = originals.length;
-  if (!N) return;
+  <!-- 菜品二：麻婆豆腐 -->
+  <g class="food" transform="translate(-170 -120)">
+    <circle r="85" fill="#fff8ec" stroke="#a77a52" stroke-width="4"/>
+    <circle r="72" fill="#b94725"/>
+    <g fill="#f0d5a4" stroke="#b17d50" stroke-width="2">
+      <rect x="-45" y="-43" width="34" height="31" rx="5"/>
+      <rect x="3" y="-47" width="35" height="32" rx="5"/>
+      <rect x="-42" y="4" width="36" height="32" rx="5"/>
+      <rect x="9" y="9" width="36" height="31" rx="5"/>
+    </g>
+    <g fill="#4d773f">
+      <circle cx="-10" cy="-20" r="5"/>
+      <circle cx="30" cy="-5" r="5"/>
+      <circle cx="-25" cy="32" r="5"/>
+    </g>
+    <text x="0" y="110" text-anchor="middle" font-size="19">麻婆豆腐</text>
+    <circle id="hit2" r="85" fill="#fff" fill-opacity=".001"/>
+  </g>
 
-  /* 首尾各克隆一张，滑到边界时无缝衔接 */
-  var firstClone = originals[0].cloneNode(true);
-  var lastClone = originals[N - 1].cloneNode(true);
-  track.appendChild(firstClone);
-  track.insertBefore(lastClone, originals[0]);
+  <!-- 菜品三：小笼包 -->
+  <g class="food" transform="translate(170 190)">
+    <circle r="82" fill="#fff8ec" stroke="#a77a52" stroke-width="4"/>
+    <circle r="69" fill="#e8d2ad"/>
+    <g fill="#fff1d9" stroke="#b58c62" stroke-width="3">
+      <circle cx="-27" cy="-25" r="22"/>
+      <circle cx="25" cy="-25" r="22"/>
+      <circle cx="-27" cy="26" r="22"/>
+      <circle cx="25" cy="26" r="22"/>
+      <circle cx="0" cy="0" r="21"/>
+    </g>
+    <g fill="#bd8553">
+      <circle cx="-27" cy="-30" r="3"/>
+      <circle cx="25" cy="-30" r="3"/>
+      <circle cx="-27" cy="21" r="3"/>
+      <circle cx="25" cy="21" r="3"/>
+    </g>
+    <text x="0" y="108" text-anchor="middle" font-size="19">鲜肉小笼包</text>
+    <circle id="hit3" r="82" fill="#fff" fill-opacity=".001"/>
+  </g>
 
-  var index = 1;              /* 首张真实图在 index = 1 */
-  var width = carousel.clientWidth;
-  var timer = null;
-  var dragging = false, startX = 0, dx = 0;
+</g>
 
-  /* 生成圆点 */
-  for (var i = 0; i < N; i++) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'dot';
-    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 张');
-    b.dataset.i = i;
-    b.addEventListener('click', function () {
-      goTo(Number(this.dataset.i) + 1);
-      startAuto();
-    });
-    dotsWrap.appendChild(b);
-  }
-  var dots = Array.prototype.slice.call(dotsWrap.children);
+<!-- 烤鸭介绍弹窗 -->
+<g visibility="hidden">
+  <set attributeName="visibility" to="visible" begin="hit1.click"/>
+  <set attributeName="visibility" to="hidden" begin="close1.click"/>
 
-  function updateDots() {
-    var real = (index - 1 + N) % N;
-    dots.forEach(function (d, i) { d.classList.toggle('active', i === real); });
-  }
+  <rect width="750" height="900" fill="#463629" opacity=".38"/>
+  <rect x="65" y="235" width="620" height="420" rx="22"
+        fill="#fff8e9" stroke="#c6a47c" stroke-width="4"/>
+  <text x="375" y="315" text-anchor="middle" class="popupTitle">招牌烤鸭</text>
+  <path d="M125 345 H625" stroke="#d6b48b" stroke-width="2"/>
+  <text x="125" y="410" class="popupText">
+    <tspan x="125" dy="0">精选优质鸭肉，经过传统工艺烤制。</tspan>
+    <tspan x="125" dy="42">外皮酥脆，肉质鲜嫩，香气浓郁。</tspan>
+    <tspan x="125" dy="42">搭配薄饼、甜面酱与清爽配菜，</tspan>
+    <tspan x="125" dy="42">呈现经典的中式风味。</tspan>
+  </text>
+  <text id="close1" x="635" y="285" class="closeBtn">×</text>
+</g>
 
-  function move(px, animate) {
-    track.style.transition = animate ? EASE : 'none';
-    track.style.transform = 'translate3d(' + px + 'px,0,0)';
-  }
+<!-- 麻婆豆腐介绍弹窗 -->
+<g visibility="hidden">
+  <set attributeName="visibility" to="visible" begin="hit2.click"/>
+  <set attributeName="visibility" to="hidden" begin="close2.click"/>
 
-  function render(animate) {
-    move(-index * width, animate !== false);
-    updateDots();
-  }
+  <rect width="750" height="900" fill="#463629" opacity=".38"/>
+  <rect x="65" y="235" width="620" height="420" rx="22"
+        fill="#fff8e9" stroke="#c6a47c" stroke-width="4"/>
+  <text x="375" y="315" text-anchor="middle" class="popupTitle">麻婆豆腐</text>
+  <path d="M125 345 H625" stroke="#d6b48b" stroke-width="2"/>
+  <text x="125" y="410" class="popupText">
+    <tspan x="125" dy="0">豆腐细嫩，麻辣鲜香。</tspan>
+    <tspan x="125" dy="42">红亮的汤汁包裹着每一块豆腐，</tspan>
+    <tspan x="125" dy="42">搭配花椒与豆瓣酱的独特香气，</tspan>
+    <tspan x="125" dy="42">是一道经典川味佳肴。</tspan>
+  </text>
+  <text id="close2" x="635" y="285" class="closeBtn">×</text>
+</g>
 
-  /* 过渡结束后把克隆位瞬移回真实位 */
-  function normalize() {
-    if (index === 0 || index === N + 1) {
-      index = (index === 0) ? N : 1;
-      move(-index * width, false);
-      void track.offsetWidth;
-      updateDots();
-    }
-  }
+<!-- 小笼包介绍弹窗 -->
+<g visibility="hidden">
+  <set attributeName="visibility" to="visible" begin="hit3.click"/>
+  <set attributeName="visibility" to="hidden" begin="close3.click"/>
 
-  function goTo(i, animate) { index = i; render(animate !== false); }
-  function next() { goTo(index + 1); }
-  function prev() { goTo(index - 1); }
+  <rect width="750" height="900" fill="#463629" opacity=".38"/>
+  <rect x="65" y="235" width="620" height="420" rx="22"
+        fill="#fff8e9" stroke="#c6a47c" stroke-width="4"/>
+  <text x="375" y="315" text-anchor="middle" class="popupTitle">鲜肉小笼包</text>
+  <path d="M125 345 H625" stroke="#d6b48b" stroke-width="2"/>
+  <text x="125" y="410" class="popupText">
+    <tspan x="125" dy="0">薄薄的面皮包裹着鲜美肉馅。</tspan>
+    <tspan x="125" dy="42">蒸熟后汤汁充盈，香气扑鼻。</tspan>
+    <tspan x="125" dy="42">轻轻咬开，鲜香的汤汁与肉馅交融，</tspan>
+    <tspan x="125" dy="42">带来经典的江南点心风味。</tspan>
+  </text>
+  <text id="close3" x="635" y="285" class="closeBtn">×</text>
+</g>
 
-  function startAuto() {
-    stopAuto();
-    timer = setInterval(function () { if (!dragging) next(); }, AUTOPLAY);
-  }
-  function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
-
-  track.addEventListener('transitionend', function (e) {
-    if (e.propertyName === 'transform') normalize();
-  });
-
-  document.getElementById('next').addEventListener('click', function () { next(); startAuto(); });
-  document.getElementById('prev').addEventListener('click', function () { prev(); startAuto(); });
-  carousel.addEventListener('mouseenter', stopAuto);
-  carousel.addEventListener('mouseleave', startAuto);
-
-  /* ===== 手动拖拽 / 触屏滑动 ===== */
-  track.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (index === 0 || index === N + 1) normalize();
-    dragging = true;
-    dx = 0;
-    startX = e.clientX;
-    track.classList.add('dragging');
-    track.style.transition = 'none';
-    stopAuto();
-    if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
-  });
-
-  track.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
-    dx = e.clientX - startX;
-    if (dx > width) dx = width;
-    if (dx < -width) dx = -width;
-    move(-index * width + dx, false);
-  });
-
-  function endDrag() {
-    if (!dragging) return;
-    dragging = false;
-    track.classList.remove('dragging');
-    var threshold = Math.max(40, width * 0.15);   /* 拖动超过 15% 或 40px 才翻页 */
-    if (dx <= -threshold) index += 1;
-    else if (dx >= threshold) index -= 1;
-    dx = 0;
-    render(true);
-    startAuto();
-  }
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
-
-  /* 窗口变化时重算宽度，避免错位 */
-  window.addEventListener('resize', function () {
-    width = carousel.clientWidth;
-    move(-index * width, false);
-  });
-
-  render(false);
-  startAuto();
-})();
-</script>
-
-</body>
-</html>
+</g>
+</svg>
